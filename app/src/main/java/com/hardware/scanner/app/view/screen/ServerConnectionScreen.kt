@@ -47,15 +47,15 @@ fun ServerConnectionScreen(
     )
     Text(
       text = uiState.errorMessage
-        ?: "Informe o IP ou hostname do servidor auto-hospedado, incluindo a porta.",
+        ?: "Informe o endereço base do n8n, sem acrescentar /webhook-test/app.",
       style = MaterialTheme.typography.bodyMedium,
       modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
     )
     OutlinedTextField(
       value = uiState.serverUrl,
       onValueChange = viewModel::updateServerUrl,
-      label = { Text("IP ou hostname:porta") },
-      placeholder = { Text("192.168.1.10:9090") },
+      label = { Text("Endereço base do n8n") },
+      placeholder = { Text("http://192.168.1.10:5678") },
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
       modifier = Modifier.fillMaxWidth()

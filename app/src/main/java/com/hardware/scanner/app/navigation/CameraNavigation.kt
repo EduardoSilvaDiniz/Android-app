@@ -7,6 +7,8 @@ import com.hardware.scanner.app.view.screen.CameraScreen
 import com.hardware.scanner.app.view.screen.MenuScreen
 import com.hardware.scanner.app.view.screen.MotherboardSpecs
 import com.hardware.scanner.app.view.screen.MotherboardSpecsScreen
+import com.hardware.scanner.app.view.screen.NfceReceiptDetails
+import com.hardware.scanner.app.view.screen.NfceReceiptDetailsScreen
 import com.hardware.scanner.app.view.screen.toRoute
 import kotlinx.serialization.Serializable
 
@@ -20,21 +22,20 @@ fun NavGraphBuilder.cameraGraph(navController: NavController) {
   composable<Menu> {
     MenuScreen(
       onNavigateToPreview = { navController.navigate(Preview) },
-      onNavigateToSpecs = { motherboard ->
-        navController.navigate(motherboard.toRoute())
+      onNavigateToReceipt = { accessKey ->
+        navController.navigate(NfceReceiptDetails(accessKey))
       }
     )
   }
 
   composable<Preview> {
     CameraScreen(
-      onBackScreen = { navController.navigateBackToMenu() },
-      onNavigateToSpecs = { motherboard ->
-        navController.navigate(motherboard.toRoute()) {
-          popUpTo<Preview> { inclusive = true }
-        }
-      }
+      onBackScreen = { navController.navigateBackToMenu() }
     )
+  }
+
+  composable<NfceReceiptDetails> {
+    NfceReceiptDetailsScreen(onBackScreen = { navController.navigateBackToMenu() })
   }
 
   composable<MotherboardSpecs> {

@@ -1,8 +1,5 @@
 package com.hardware.scanner.app.view.screen
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,127 +14,98 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import com.hardware.scanner.app.model.entity.Motherboard
+import com.hardware.scanner.app.model.entity.NfceReceipt
 
 @Composable
 fun MenuScreen(
   onNavigateToPreview: () -> Unit,
-  onNavigateToSpecs: (Motherboard) -> Unit,
+  onNavigateToReceipt: (String) -> Unit,
   viewModel: MenuViewModel = hiltViewModel()
 ) {
-  var input by remember { mutableStateOf("") }
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  val snackbarHostState = remember { SnackbarHostState() }
-
-  LaunchedEffect(Unit) {
-    viewModel.events.collect { event ->
-      when (event) {
-        is MenuEvent.NavigateToSpecs -> onNavigateToSpecs(event.motherboard)
-        is MenuEvent.ShowError -> {
-          snackbarHostState.showSnackbar(event.message)
-        }
-      }
-    }
-  }
 
   Scaffold(
-    snackbarHost = { SnackbarHost(snackbarHostState) },
     containerColor = MaterialTheme.colorScheme.background
   ) { padding ->
-    Box(
+    LazyColumn(
       modifier = Modifier
         .fillMaxSize()
-        .padding(padding)
+        .padding(padding),
+      contentPadding = androidx.compose.foundation.layout.PaddingValues(
+        start = 18.dp,
+        top = 20.dp,
+        end = 18.dp,
+        bottom = 28.dp
+      ),
+      verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-      Column(
-        modifier = Modifier
-          .fillMaxSize()
-          .padding(horizontal = 18.dp)
-      ) {
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Header Section
+      item {
         Row(
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.fillMaxWidth()
         ) {
           Box(
             modifier = Modifier
-              .size(44.dp)
-              .clip(RoundedCornerShape(12.dp))
+              .size(48.dp)
+              .clip(RoundedCornerShape(14.dp))
               .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
           ) {
             Icon(
-              imageVector = Icons.Default.Memory,
+              imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
               contentDescription = null,
               tint = MaterialTheme.colorScheme.onPrimary,
-              modifier = Modifier.size(24.dp)
+              modifier = Modifier.size(26.dp)
             )
           }
-
-          Spacer(modifier = Modifier.width(12.dp))
-
+          Spacer(Modifier.width(12.dp))
           Column {
             Text(
-              text = "Hardware Scanner",
-              fontSize = 22.sp,
+              text = "Automação local",
+              fontSize = 23.sp,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-              text = "Identificador de placas-mãe",
-              fontSize = 12.sp,
+              text = "Notas fiscais e consultas em um só lugar",
+              fontSize = 13.sp,
               color = MaterialTheme.colorScheme.onSurfaceVariant
             )
           }
         }
+      }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Camera Scanner Hero Card
+      item {
         Card(
           onClick = onNavigateToPreview,
           shape = RoundedCornerShape(20.dp),
@@ -153,281 +121,250 @@ fun MenuScreen(
           ) {
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "ESCANEAR COM A CÂMERA",
+                "LEITOR DE NOTA FISCAL",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
               )
-              Spacer(modifier = Modifier.height(4.dp))
+              Spacer(Modifier.height(5.dp))
               Text(
-                text = "Escanear Placa-Mãe",
-                fontSize = 18.sp,
+                "Escanear QR Code",
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
               )
-              Spacer(modifier = Modifier.height(4.dp))
+              Spacer(Modifier.height(4.dp))
               Text(
-                text = "Tire foto para identificar o modelo automaticamente",
+                "Enviar o link da NFC-e para sua automação no n8n",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onPrimary
               )
             }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
+            Spacer(Modifier.width(12.dp))
             Box(
               modifier = Modifier
-                .size(48.dp)
+                .size(50.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f)),
               contentAlignment = Alignment.Center
             ) {
               Icon(
                 imageVector = Icons.Default.CameraAlt,
-                contentDescription = "Câmera",
+                contentDescription = "Abrir leitor de QR Code",
                 tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(24.dp)
-              )
-            }
-          }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Search Section Title
-        Text(
-          text = "PESQUISA MANUAL",
-          fontSize = 11.sp,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Search Field
-        OutlinedTextField(
-          value = input,
-          onValueChange = { input = it },
-          placeholder = { Text("Digite o modelo (ex.: A785GM-M3)") },
-          singleLine = true,
-          modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(14.dp),
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Default.Search,
-              contentDescription = "Buscar",
-              tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-          },
-          trailingIcon = {
-            if (input.isNotEmpty()) {
-              IconButton(onClick = { input = "" }) {
-                Icon(
-                  imageVector = Icons.Default.Clear,
-                  contentDescription = "Limpar",
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-              }
-            } else {
-              IconButton(
-                onClick = {
-                  if (input.isNotBlank()) {
-                    viewModel.searchMotherboardByName(input)
-                  }
-                }
-              ) {
-                Icon(
-                  imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                  contentDescription = "Pesquisar",
-                  tint = MaterialTheme.colorScheme.primary
-                )
-              }
-            }
-          },
-          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-          keyboardActions = KeyboardActions(
-            onSearch = {
-              if (input.isNotBlank()) {
-                viewModel.searchMotherboardByName(input)
-              }
-            }
-          ),
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedTextColor = MaterialTheme.colorScheme.onSurface,
-            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            cursorColor = MaterialTheme.colorScheme.primary
-          )
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Quick Suggestions
-        LazyRow(
-          horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-          val suggestions = listOf("A785GM-M3", "B450M", "Z690", "H61M")
-          items(suggestions) { item ->
-            AssistChip(
-              onClick = {
-                input = item
-                viewModel.searchMotherboardByName(item)
-              },
-              label = { Text(item, fontSize = 12.sp) },
-              colors = AssistChipDefaults.assistChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-              ),
-              shape = RoundedCornerShape(50)
-            )
-          }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Results Section
-        if (uiState.isListing) {
-          Text(
-            text = "RESULTADOS ENCONTRADOS (${uiState.options.size})",
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-
-          Spacer(modifier = Modifier.height(8.dp))
-
-          LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-          ) {
-            items(uiState.options) { motherboard ->
-              MotherboardItemCard(
-                motherboard = motherboard,
-                onClick = { onNavigateToSpecs(motherboard) }
+                modifier = Modifier.size(26.dp)
               )
             }
           }
         }
       }
 
-      // Loading Overlay
-      AnimatedVisibility(
-        visible = uiState.isLoading,
-        enter = fadeIn(),
-        exit = fadeOut()
-      ) {
-        Box(
-          modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
-            .clickable(enabled = false) {},
-          contentAlignment = Alignment.Center
-        ) {
+      item {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            text = "PESQUISA MANUAL",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+          OutlinedTextField(
+            value = "",
+            onValueChange = {},
+            enabled = false,
+            readOnly = true,
+            placeholder = { Text("Pesquisa manual de notas fiscais") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+          )
           Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.tertiaryContainer
+            )
           ) {
-            Column(
-              modifier = Modifier.padding(24.dp),
-              horizontalAlignment = Alignment.CenterHorizontally
+            Row(
+              modifier = Modifier.padding(12.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-              CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-              Spacer(modifier = Modifier.height(12.dp))
+              Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer
+              )
               Text(
-                text = "Buscando placa-mãe...",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                text = "Lembrete: a pesquisa manual ainda precisa de implementação para notas fiscais.",
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                fontSize = 12.sp
               )
             }
           }
         }
+      }
+
+      item {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+          Column {
+            Text(
+              "NOTAS FISCAIS",
+              fontSize = 11.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+              "${uiState.receipts.size} notas carregadas",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+          }
+          IconButton(
+            onClick = viewModel::refreshReceipts,
+            enabled = !uiState.isLoading
+          ) {
+            Icon(
+              imageVector = Icons.Default.Refresh,
+              contentDescription = "Atualizar notas fiscais",
+              tint = MaterialTheme.colorScheme.primary
+            )
+          }
+        }
+      }
+
+      if (uiState.isLoading) {
+        item {
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+          ) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Text(
+              "Buscando notas no n8n...",
+              modifier = Modifier.padding(top = 8.dp),
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+          }
+        }
+      }
+
+      uiState.error?.let { error ->
+        item {
+          Card(
+            colors = CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.errorContainer
+            )
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+              Text(error, color = MaterialTheme.colorScheme.onErrorContainer)
+              Text(
+                "Confira se o webhook GET /webhook-test/receipts está configurado no n8n.",
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodySmall
+              )
+              Text(
+                "Tentar novamente",
+                modifier = Modifier.clickable(onClick = viewModel::refreshReceipts),
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+              )
+            }
+          }
+        }
+      }
+
+      if (!uiState.isLoading && uiState.error == null && uiState.receipts.isEmpty()) {
+        item {
+          Text(
+            "Nenhuma nota fiscal recebida ainda.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 8.dp)
+          )
+        }
+      }
+
+      itemsIndexed(
+        items = uiState.receipts,
+        key = { index, receipt ->
+          when {
+            receipt.id > 0L -> "id:${receipt.id}"
+            receipt.accessKey.isNotBlank() -> "key:${receipt.accessKey}"
+            else -> "row:$index"
+          }
+        }
+      ) { _, receipt ->
+        ReceiptCard(
+          receipt = receipt,
+          onClick = { onNavigateToReceipt(receipt.accessKey) }
+        )
       }
     }
   }
 }
 
 @Composable
-private fun MotherboardItemCard(
-  motherboard: Motherboard,
-  onClick: () -> Unit
-) {
+private fun ReceiptCard(receipt: NfceReceipt, onClick: () -> Unit) {
   Card(
     modifier = Modifier
       .fillMaxWidth()
-      .clickable { onClick() },
+      .clickable(enabled = receipt.accessKey.isNotBlank(), onClick = onClick),
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
   ) {
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(14.dp),
+        .padding(15.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
-      if (!motherboard.imageUrl.isNullOrBlank()) {
-        AsyncImage(
-          model = motherboard.imageUrl,
-          contentDescription = motherboard.model,
-          modifier = Modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface),
+      Box(
+        modifier = Modifier
+          .size(44.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(MaterialTheme.colorScheme.surface),
+        contentAlignment = Alignment.Center
+      ) {
+        Icon(
+          Icons.AutoMirrored.Filled.ReceiptLong,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary
         )
-        Spacer(modifier = Modifier.width(12.dp))
-      } else {
-        Box(
-          modifier = Modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface),
-          contentAlignment = Alignment.Center
-        ) {
-          Icon(
-            imageVector = Icons.Default.Memory,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(28.dp)
-          )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
       }
-
+      Spacer(Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(
-          text = motherboard.brand.uppercase(),
-          fontSize = 11.sp,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-          text = motherboard.model,
-          fontSize = 16.sp,
+          receipt.issuerName?.takeIf(String::isNotBlank) ?: "Emitente não informado",
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(2.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-          Text(
-            text = "Socket: ${motherboard.socket ?: "N/I"}",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-          Text(
-            text = "Formato: ${motherboard.formFactor ?: "N/I"}",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-          )
-        }
+        Text(
+          "NFC-e ${receipt.invoiceNumber ?: receipt.accessKey.takeLast(8).ifBlank { "sem chave" }}",
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          fontSize = 13.sp
+        )
+        Text(
+          listOfNotNull(receipt.issuedAt, "${receipt.totalItems} itens").joinToString(" • "),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          fontSize = 12.sp
+        )
       }
-
       Icon(
-        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-        contentDescription = "Ver detalhes",
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(20.dp)
+        Icons.AutoMirrored.Filled.ArrowForward,
+        contentDescription = if (receipt.accessKey.isNotBlank()) {
+          "Ver compras da nota"
+        } else {
+          "Nota sem chave de acesso"
+        },
+        tint = MaterialTheme.colorScheme.onSurfaceVariant
       )
     }
   }

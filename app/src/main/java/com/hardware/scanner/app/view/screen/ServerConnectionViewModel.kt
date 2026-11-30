@@ -46,7 +46,7 @@ class ServerConnectionViewModel @Inject constructor(
       _uiState.value = _uiState.value.copy(
         checking = false,
         connected = false,
-        errorMessage = "Informe o IP ou hostname do servidor."
+        errorMessage = "Informe o endereço base do n8n."
       )
       return
     }
@@ -75,7 +75,7 @@ class ServerConnectionViewModel @Inject constructor(
     _uiState.value = _uiState.value.copy(
       checking = false,
       connected = false,
-      errorMessage = "Não foi possível acessar o servidor. Verifique o IP/hostname e a porta."
+      errorMessage = "Não foi possível acessar o n8n. Verifique o endereço e a porta."
     )
   }
 }

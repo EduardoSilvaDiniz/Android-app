@@ -1,5 +1,5 @@
 [versions]
-agp = "9.4.1"
+agp = "9.5.3"
 coilCompose = "3.6.3"
 coilNetworkOkhttp = "3.6.3"
 composeBom = "2026.09.00"
@@ -29,6 +29,7 @@ kotlinx-serialization-json = "1.11.0"
 uiText = "1.12.1"
 lifecycleViewmodelSavedstate = "2.11.0"
 cameraCore = "1.6.2"
+mlkitBarcodeScanning = "17.3.0"
 androidComposeUi = "1.12.1"
 adapters = "3.2.0-alpha11"
 
@@ -38,6 +39,7 @@ androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.r
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "cameraCore" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "cameraCore" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "cameraCore" }
+mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcodeScanning" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material = { module = "androidx.compose.material:material" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
