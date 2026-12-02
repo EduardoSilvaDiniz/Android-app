@@ -47,7 +47,7 @@ fun ServerConnectionScreen(
     )
     Text(
       text = uiState.errorMessage
-        ?: "Informe o endereço base do n8n, sem acrescentar /webhook-test/app.",
+        ?: "Informe o endereço base do n8n, sem acrescentar /webhook/app.",
       style = MaterialTheme.typography.bodyMedium,
       modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
     )
