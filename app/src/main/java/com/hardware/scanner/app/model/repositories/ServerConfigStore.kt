@@ -12,7 +12,7 @@ class ServerConfigStore @Inject constructor(
   @ApplicationContext context: Context
 ) {
   private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-  private val DEBUG = true
+  private val DEBUG = false
 
   fun saveServerUrl(url: String) {
     Log.i("ServerConfigStore", "Saving server URL: $url")
