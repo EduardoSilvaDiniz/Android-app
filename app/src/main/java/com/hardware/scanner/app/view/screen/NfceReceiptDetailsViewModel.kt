@@ -1,5 +1,6 @@
 package com.hardware.scanner.app.view.screen
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -48,6 +49,8 @@ class NfceReceiptDetailsViewModel @Inject constructor(
           isLoading = false,
           error = "Não foi possível carregar esta nota fiscal: ${exception.message ?: "erro desconhecido"}"
         )
+      } finally {
+          Log.i("NfceReceiptDetailsViewModel", "Finished loading receipt with id: ${_uiState.value.receipt}")
       }
     }
   }
