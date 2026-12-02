@@ -1,0 +1,308 @@
+package com.local.framework.app.view.screen
+
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.local.framework.app.model.entity.NfceReceipt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MenuScreen(
+  onNavigateToPreview: () -> Unit,
+  onNavigateToReceipt: (Long) -> Unit,
+  viewModel: MenuViewModel = hiltViewModel()
+) {
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  var menuExpanded by remember { mutableStateOf(false) }
+
+  Scaffold(
+    containerColor = MaterialTheme.colorScheme.background, topBar = {
+      TopAppBar(
+        title = {
+          Text(
+            "Automação local", fontWeight = FontWeight.Bold
+          )
+        }, navigationIcon = {
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary
+          )
+        }, actions = {
+          Box {
+            IconButton(onClick = { menuExpanded = true }) {
+              Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Mais opções"
+              )
+            }
+
+            DropdownMenu(
+              expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+              DropdownMenuItem(text = {
+                Text(uiState.serverUrl ?: "URL não disponível")
+              }, onClick = {
+                menuExpanded = false
+              })
+            }
+          }
+        }, colors = TopAppBarDefaults.topAppBarColors(
+          containerColor = MaterialTheme.colorScheme.background,
+          titleContentColor = MaterialTheme.colorScheme.onBackground
+        )
+      )
+    }) { padding ->
+    Column(
+      modifier = Modifier
+          .fillMaxSize()
+          .padding(padding)
+          .padding(
+              start = 18.dp, top = 20.dp, end = 18.dp, bottom = 28.dp
+          ), verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+      CardQrcodeScanner(onNavigateToPreview)
+
+      Text(
+        text = "PESQUISA MANUAL",
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+      )
+
+      OutlinedTextField(
+        value = "",
+        onValueChange = {},
+        enabled = false,
+        readOnly = true,
+        placeholder = { Text("Pesquisa manual não funciona ainda") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp)
+      )
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+      ) {
+        Column {
+          Text(
+            "NOTAS FISCAIS",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+          Text(
+            "${uiState.receipts.size} notas carregadas",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
+        IconButton(
+          onClick = viewModel::refreshReceipts, enabled = !uiState.isLoading
+        ) {
+          Icon(
+            imageVector = Icons.Default.Refresh,
+            contentDescription = "Atualizar notas fiscais",
+            tint = MaterialTheme.colorScheme.primary
+          )
+        }
+      }
+
+      if (uiState.isLoading) {
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          Text(
+            "Buscando notas no n8n...",
+            modifier = Modifier.padding(top = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+          )
+        }
+      }
+
+      uiState.error?.let { error ->
+        Card(
+          colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+          )
+        ) {
+          Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Text(error, color = MaterialTheme.colorScheme.onErrorContainer)
+            Text(
+              "Confira se o webhook GET /webhook/receipts está configurado no n8n.",
+              color = MaterialTheme.colorScheme.onErrorContainer,
+              style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+              "Tentar novamente",
+              modifier = Modifier.clickable(onClick = viewModel::refreshReceipts),
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.Bold
+            )
+          }
+        }
+      }
+
+      if (!uiState.isLoading && uiState.error == null && uiState.receipts.isEmpty()) {
+        Text(
+          "Nenhuma nota fiscal recebida ainda.",
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(vertical = 8.dp)
+        )
+      }
+
+      LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+      ) {
+        items(uiState.receipts) { receipt ->
+          Log.i("MenuScreen", "Rendering receipt: $receipt")
+          ReceiptCard(
+            receipt = receipt, onClick = { onNavigateToReceipt(receipt.id) })
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun CardQrcodeScanner(onNavigateToPreview: () -> Unit) {
+  Card(
+    onClick = onNavigateToPreview,
+    shape = RoundedCornerShape(20.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
+    modifier = Modifier.fillMaxWidth()
+  ) {
+    Row(
+      modifier = Modifier
+          .fillMaxWidth()
+          .padding(20.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          "Escanear QR Code",
+          fontSize = 19.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onPrimary
+        )
+      }
+      Box(
+        modifier = Modifier
+            .size(50.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+      ) {
+        Icon(
+          imageVector = Icons.Default.CameraAlt,
+          contentDescription = "Abrir leitor de QR Code",
+          tint = MaterialTheme.colorScheme.onPrimary,
+          modifier = Modifier.size(26.dp)
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun ReceiptCard(receipt: NfceReceipt, onClick: () -> Unit) {
+  Card(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clickable(enabled = receipt.accessKey.isNotBlank(), onClick = onClick),
+    shape = RoundedCornerShape(16.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+  ) {
+    Row(
+      modifier = Modifier
+          .fillMaxWidth()
+          .padding(15.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          receipt.issuerName?.takeIf(String::isNotBlank) ?: "Emitente não informado",
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+          "NFC-e ${
+            receipt.invoiceNumber ?: receipt.accessKey.takeLast(8).ifBlank { "sem chave" }
+          }", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Text(
+          listOfNotNull(
+            receipt.issuedAt, "${receipt.totalItems} itens"
+          ).joinToString(" • "),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          fontSize = 12.sp
+        )
+      }
+      Icon(
+        Icons.AutoMirrored.Filled.ArrowForward,
+        contentDescription = if (receipt.accessKey.isNotBlank()) {
+          "Ver compras da nota"
+        } else {
+          "Nota sem chave de acesso"
+        },
+        tint = MaterialTheme.colorScheme.onSurfaceVariant
+      )
+    }
+  }
+}

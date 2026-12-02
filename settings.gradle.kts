@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HardwareScannerApp"
+rootProject.name = "LocalFrameworkApp"
 include(":app")

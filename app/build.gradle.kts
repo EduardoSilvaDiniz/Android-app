@@ -9,7 +9,7 @@ plugins {
 android {
     buildFeatures { compose = true }
 
-    namespace = "com.hardware.scanner.app"
+    namespace = "com.local.framework.app"
     compileSdk {
         version = release(37)
     }
