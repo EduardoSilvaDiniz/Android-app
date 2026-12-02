@@ -1,5 +1,6 @@
 package com.hardware.scanner.app.view.screen
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,7 +48,7 @@ import com.hardware.scanner.app.model.entity.NfceReceipt
 @Composable
 fun MenuScreen(
     onNavigateToPreview: () -> Unit,
-    onNavigateToReceipt: (String) -> Unit,
+    onNavigateToReceipt: (Long) -> Unit,
     viewModel: MenuViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,14 +58,14 @@ fun MenuScreen(
     ) { padding ->
         Column(
             modifier = Modifier
-              .fillMaxSize()
-              .padding(padding)
-              .padding(
-                start = 18.dp,
-                top = 20.dp,
-                end = 18.dp,
-                bottom = 28.dp
-              ),
+                .fillMaxSize()
+                .padding(padding)
+                .padding(
+                    start = 18.dp,
+                    top = 20.dp,
+                    end = 18.dp,
+                    bottom = 28.dp
+                ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
@@ -74,9 +74,9 @@ fun MenuScreen(
             ) {
                 Box(
                     modifier = Modifier
-                      .size(48.dp)
-                      .clip(RoundedCornerShape(14.dp))
-                      .background(MaterialTheme.colorScheme.primary),
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -148,59 +148,62 @@ fun MenuScreen(
 
             if (uiState.isLoading) {
                 Column(
-                  modifier = Modifier.fillMaxWidth(),
-                  horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                  LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                  Text(
-                    "Buscando notas no n8n...",
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                  )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "Buscando notas no n8n...",
+                        modifier = Modifier.padding(top = 8.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
             uiState.error?.let { error ->
                 Card(
-                  colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                  )
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
+                    )
                 ) {
-                  Column(
-                    modifier = Modifier
-                      .fillMaxWidth()
-                      .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                  ) {
-                    Text(error, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(
-                      "Confira se o webhook GET /webhook-test/receipts está configurado no n8n.",
-                      color = MaterialTheme.colorScheme.onErrorContainer,
-                      style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                      "Tentar novamente",
-                      modifier = Modifier.clickable(onClick = viewModel::refreshReceipts),
-                      color = MaterialTheme.colorScheme.primary,
-                      fontWeight = FontWeight.Bold
-                    )
-                  }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(error, color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(
+                            "Confira se o webhook GET /webhook/receipts está configurado no n8n.",
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            "Tentar novamente",
+                            modifier = Modifier.clickable(onClick = viewModel::refreshReceipts),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
             if (!uiState.isLoading && uiState.error == null && uiState.receipts.isEmpty()) {
                 Text(
-                  "Nenhuma nota fiscal recebida ainda.",
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.padding(vertical = 8.dp)
+                    "Nenhuma nota fiscal recebida ainda.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
 
-            LazyColumn {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 items(uiState.receipts) { receipt ->
+                    Log.i("MenuScreen", "Rendering receipt: $receipt")
                     ReceiptCard(
                         receipt = receipt,
-                        onClick = { onNavigateToReceipt(receipt.accessKey) }
+                        onClick = { onNavigateToReceipt(receipt.id) }
                     )
                 }
             }
@@ -253,31 +256,17 @@ private fun CardQrcodeScanner(onNavigateToPreview: () -> Unit) {
 private fun ReceiptCard(receipt: NfceReceipt, onClick: () -> Unit) {
     Card(
         modifier = Modifier
-          .fillMaxWidth()
-          .clickable(enabled = receipt.accessKey.isNotBlank(), onClick = onClick),
+            .fillMaxWidth()
+            .clickable(enabled = receipt.accessKey.isNotBlank(), onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
             modifier = Modifier
-              .fillMaxWidth()
-              .padding(15.dp),
+                .fillMaxWidth()
+                .padding(15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                  .size(44.dp)
-                  .clip(RoundedCornerShape(12.dp))
-                  .background(MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ReceiptLong,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     receipt.issuerName?.takeIf(String::isNotBlank) ?: "Emitente não informado",

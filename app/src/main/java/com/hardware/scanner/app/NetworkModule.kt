@@ -2,6 +2,8 @@ package com.hardware.scanner.app
 
 import com.hardware.scanner.app.model.repositories.ApiRepository
 import com.hardware.scanner.app.model.repositories.ApiRepositoryImpl
+import com.hardware.scanner.app.model.repositories.NfceRepository
+import com.hardware.scanner.app.model.repositories.NfceRepositoryImpl
 import com.hardware.scanner.app.model.repositories.ServerConfigStore
 import com.hardware.scanner.app.services.PhotoService
 import dagger.Module
@@ -48,6 +50,13 @@ object NetworkModule {
     client: HttpClient,
     serverConfigStore: ServerConfigStore
   ): ApiRepository = ApiRepositoryImpl(client, serverConfigStore)
+
+  @Provides
+  @Singleton
+  fun provideNfceRepository(
+    client: HttpClient,
+    serverConfigStore: ServerConfigStore
+  ): NfceRepository = NfceRepositoryImpl(client, serverConfigStore)
 
   @Provides
   fun providePhotoService(): PhotoService = PhotoService()

@@ -2,13 +2,13 @@
 
 ## Conectar ao n8n
 
-Na primeira abertura, informe o endereço base do n8n, sem acrescentar `/webhook-test/app`.
+Na primeira abertura, informe o endereço base do n8n, sem acrescentar `/webhook/app`.
 Por exemplo: `http://192.168.1.20:5678`. O celular precisa alcançar esse endereço pela
 rede local; para acesso fora dela, use HTTPS e uma URL protegida. A tela de conexão verifica
 `/healthz/readiness`.
 
 O leitor envia o conteúdo decodificado do QR Code em uma chamada `POST` para
-`/webhook-test/app`, com este JSON:
+`/webhook/app`, com este JSON:
 
 ```json
 {

@@ -21,7 +21,7 @@ data class CameraUiState(
 
 @HiltViewModel
 class CameraViewModel @Inject constructor(
-  private val repository: ApiRepository
+  private val apiRepository: ApiRepository
 ) : ViewModel() {
 
   private val _uiState = MutableStateFlow(CameraUiState())
@@ -33,7 +33,7 @@ class CameraViewModel @Inject constructor(
     _uiState.value = CameraUiState(isSending = true, scannedUrl = url)
     viewModelScope.launch {
       try {
-        val response = repository.sendQrCode(url, waitIndefinitely)
+        val response = apiRepository.sendQrCode(url, waitIndefinitely)
         _uiState.value = CameraUiState(scannedUrl = url, response = response)
       } catch (exception: CancellationException) {
         throw exception

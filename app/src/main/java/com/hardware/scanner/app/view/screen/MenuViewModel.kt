@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hardware.scanner.app.model.entity.NfceReceipt
 import com.hardware.scanner.app.model.repositories.ApiRepository
+import com.hardware.scanner.app.model.repositories.NfceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -20,7 +21,7 @@ data class MenuUiState(
 
 @HiltViewModel
 class MenuViewModel @Inject constructor(
-  private val repository: ApiRepository
+  private val nfceRepository: NfceRepository
 ) : ViewModel() {
   private val _uiState = MutableStateFlow(MenuUiState())
   val uiState: StateFlow<MenuUiState> = _uiState.asStateFlow()
@@ -34,7 +35,7 @@ class MenuViewModel @Inject constructor(
     viewModelScope.launch {
       _uiState.value = _uiState.value.copy(isLoading = true, error = null)
       try {
-        _uiState.value = MenuUiState(receipts = repository.getReceipts(), isLoading = false)
+        _uiState.value = MenuUiState(receipts = nfceRepository.getReceipts(), isLoading = false)
       } catch (exception: CancellationException) {
         throw exception
       } catch (exception: Exception) {
