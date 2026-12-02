@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -43,9 +44,13 @@ import kotlinx.serialization.json.JsonPrimitive
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NfceReceiptDetailsScreen(
+  id: Long,
   onBackScreen: () -> Unit,
   viewModel: NfceReceiptDetailsViewModel = hiltViewModel()
 ) {
+  LaunchedEffect(id) {
+    viewModel.loadReceipt(id)
+  }
   val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
@@ -87,7 +92,7 @@ fun NfceReceiptDetailsScreen(
         ) {
           Text(uiState.error, color = MaterialTheme.colorScheme.error)
           Text(
-            "Verifique se o webhook GET /webhook-test/receipts?access_key=... retorna os itens.",
+            "Verifique se o webhook GET /webhook/receipts?access_key=... retorna os itens.",
             modifier = Modifier.padding(top = 8.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant
           )

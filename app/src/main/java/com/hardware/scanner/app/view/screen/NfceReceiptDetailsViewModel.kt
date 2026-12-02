@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.hardware.scanner.app.model.entity.NfceReceipt
-import com.hardware.scanner.app.model.repositories.ApiRepository
+import com.hardware.scanner.app.model.repositories.NfceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class NfceReceiptDetails(val accessKey: String)
+data class NfceReceiptDetails(val id: Long)
 
 data class NfceReceiptDetailsUiState(
   val receipt: NfceReceipt? = null,
@@ -27,22 +27,18 @@ data class NfceReceiptDetailsUiState(
 @HiltViewModel
 class NfceReceiptDetailsViewModel @Inject constructor(
   savedStateHandle: SavedStateHandle,
-  private val repository: ApiRepository
+  private val nfceRepository: NfceRepository
 ) : ViewModel() {
-  private val accessKey = savedStateHandle.toRoute<NfceReceiptDetails>().accessKey
+  private val id = savedStateHandle.toRoute<NfceReceiptDetails>().id
   private val _uiState = MutableStateFlow(NfceReceiptDetailsUiState())
   val uiState: StateFlow<NfceReceiptDetailsUiState> = _uiState.asStateFlow()
 
-  init {
-    loadReceipt()
-  }
-
-  fun loadReceipt() {
+  fun loadReceipt(id: Long) {
     viewModelScope.launch {
       _uiState.value = _uiState.value.copy(isLoading = true, error = null)
       try {
         _uiState.value = NfceReceiptDetailsUiState(
-          receipt = repository.getItems(accessKey),
+          receipt = nfceRepository.getItems(id),
           isLoading = false
         )
       } catch (exception: CancellationException) {
